@@ -26,8 +26,7 @@ export function Navbar() {
   useEffect(() => {
     const evaluateNavMode = () => {
       const isSmallViewport = window.innerWidth < 1024;
-      const isTouchPrimary = window.matchMedia("(hover: none), (pointer: coarse)").matches;
-      const shouldUseHamburger = isSmallViewport || isTouchPrimary;
+      const shouldUseHamburger = isSmallViewport;
 
       setUseHamburgerNav(shouldUseHamburger);
 

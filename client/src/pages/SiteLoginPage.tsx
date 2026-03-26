@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import logoNew from "@assets/iolaire-logo.png";
 
 const STATIC_ID = "iolaire.ai";
-const STATIC_PASSWORD = "Gatpesauden12!@";
+const STATIC_PASSWORD = "scaledventures";
 
 export default function SiteLoginPage() {
   const [, setLocation] = useLocation();

@@ -13,6 +13,7 @@ import logoNew from "@assets/iolaire-logo.png";
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [useHamburgerNav, setUseHamburgerNav] = useState(true);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,6 +21,28 @@ export function Navbar() {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const evaluateNavMode = () => {
+      const isSmallViewport = window.innerWidth < 1024;
+      const isTouchPrimary = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      const shouldUseHamburger = isSmallViewport || isTouchPrimary;
+
+      setUseHamburgerNav(shouldUseHamburger);
+
+      // Ensure stale mobile menu state doesn't leak into desktop mode.
+      if (!shouldUseHamburger) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    evaluateNavMode();
+    window.addEventListener("resize", evaluateNavMode);
+
+    return () => {
+      window.removeEventListener("resize", evaluateNavMode);
+    };
   }, []);
 
   const navItems = [
@@ -75,7 +98,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className={cn("items-center gap-3", useHamburgerNav ? "hidden" : "flex")}>
           <div className="flex items-center gap-2 mr-2">
             {navItems.map((item) => (
               <HoverCard key={item.name} openDelay={0} closeDelay={100}>
@@ -167,7 +190,7 @@ export function Navbar() {
 
         {/* Mobile Toggle */}
         <button
-          className="lg:hidden text-foreground"
+          className={cn("text-foreground", useHamburgerNav ? "inline-flex" : "hidden")}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen ? <X /> : <Menu />}
@@ -175,8 +198,8 @@ export function Navbar() {
       </div>
 
       {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b border-border p-4 flex flex-col gap-4 animate-in slide-in-from-top-5 max-h-[calc(100vh-4rem)] overflow-y-auto">
+      {useHamburgerNav && mobileMenuOpen && (
+        <div className="absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b border-border p-4 flex flex-col gap-4 animate-in slide-in-from-top-5 max-h-[calc(100vh-4rem)] overflow-y-auto">
           {navItems.map((item) => (
             <div key={item.name} className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-[0.18em] px-2">{item.name}</span>

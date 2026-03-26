@@ -36,7 +36,6 @@ export default function GetInTouchPage() {
                   San Jose, CA (HQ)
                 </p>
                 <p className="text-sm md:text-base text-muted-foreground">
-                  Ph: xxxxx /{" "}
                   <a
                     href="mailto:info@iolaire.ai"
                     className="text-primary hover:underline break-all"
@@ -57,7 +56,6 @@ export default function GetInTouchPage() {
                   Dallas, TX
                 </p>
                 <p className="text-sm md:text-base text-muted-foreground">
-                  Ph: xxxxx /{" "}
                   <a
                     href="mailto:info@iolaire.ai"
                     className="text-primary hover:underline break-all"
@@ -78,7 +76,6 @@ export default function GetInTouchPage() {
               Press contact is for media enquiries only.
             </p>
             <p className="text-sm md:text-base text-muted-foreground">
-              Ph: xxxxx /{" "}
               <a
                 href="mailto:info@iolaire.ai"
                 className="text-primary hover:underline break-all"

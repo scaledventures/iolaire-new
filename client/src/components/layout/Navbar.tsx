@@ -14,6 +14,8 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [useHamburgerNav, setUseHamburgerNav] = useState(true);
+  const [isTouchPrimary, setIsTouchPrimary] = useState(false);
+  const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,13 +28,18 @@ export function Navbar() {
   useEffect(() => {
     const evaluateNavMode = () => {
       const isSmallViewport = window.innerWidth < 1024;
+      const touchPrimary = window.matchMedia("(hover: none), (pointer: coarse)").matches;
       const shouldUseHamburger = isSmallViewport;
 
+      setIsTouchPrimary(touchPrimary);
       setUseHamburgerNav(shouldUseHamburger);
 
-      // Ensure stale mobile menu state doesn't leak into desktop mode.
+      // Ensure stale menu state doesn't leak across nav modes.
       if (!shouldUseHamburger) {
         setMobileMenuOpen(false);
+      }
+      if (shouldUseHamburger) {
+        setOpenDesktopMenu(null);
       }
     };
 
@@ -100,11 +107,31 @@ export function Navbar() {
         <div className={cn("items-center gap-3", useHamburgerNav ? "hidden" : "flex")}>
           <div className="flex items-center gap-2 mr-2">
             {navItems.map((item) => (
-              <HoverCard key={item.name} openDelay={0} closeDelay={100}>
+              <HoverCard
+                key={item.name}
+                openDelay={0}
+                closeDelay={100}
+                open={isTouchPrimary ? openDesktopMenu === item.name : undefined}
+                onOpenChange={
+                  isTouchPrimary
+                    ? (open) => setOpenDesktopMenu(open ? item.name : null)
+                    : undefined
+                }
+              >
                 <HoverCardTrigger asChild>
                   <button
                     type="button"
                     className="text-base font-bold text-foreground/80 hover:text-foreground hover:bg-muted/50 transition-all duration-200 flex items-center gap-1.5 uppercase tracking-wider outline-none cursor-pointer px-3 py-2 rounded-lg"
+                    onClick={
+                      isTouchPrimary
+                        ? (e) => {
+                            e.preventDefault();
+                            setOpenDesktopMenu((current) =>
+                              current === item.name ? null : item.name,
+                            );
+                          }
+                        : undefined
+                    }
                   >
                     {item.name} <ChevronDown className="h-3 w-3 opacity-50" />
                   </button>

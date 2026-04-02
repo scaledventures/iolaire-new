@@ -22,7 +22,7 @@ import { Footer } from "@/components/layout/Footer";
 import { VisionAIFeatureTracks } from "@/components/VisionAIFeatureTracks";
 
 import heroPageImg from "@assets/HeroPage2.png";
-import retailHeroImg from "@assets/1 (1).png";
+import retailHeroImg from "@assets/Retail_Homepage.png";
 import safetyTeamImg from "@assets/safety-enforcement-team.png";
 import seeResultsHighwayImg from "@assets/see-results-highway.png";
 import seeResultsBillboardImg from "@assets/see-results-billboard.png";
@@ -153,11 +153,19 @@ function SeeTheResultsCarousel() {
           </div>
 
           {/* Manual controls */}
-          <div className="absolute inset-0 flex items-center justify-end px-4 z-20 pointer-events-none">
+          <div className="absolute inset-0 flex items-center justify-between px-4 z-20 pointer-events-none">
+            <button
+              type="button"
+              onClick={goToPrev}
+              className="pointer-events-auto inline-flex items-center justify-center min-h-11 min-w-11 rounded-full bg-background/80 text-foreground shadow-md hover:bg-background"
+              aria-label="Previous slide"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
             <button
               type="button"
               onClick={goToNext}
-              className="pointer-events-auto inline-flex items-center justify-center h-10 w-10 rounded-full bg-background/80 text-foreground shadow-md hover:bg-background"
+              className="pointer-events-auto inline-flex items-center justify-center min-h-11 min-w-11 rounded-full bg-background/80 text-foreground shadow-md hover:bg-background"
               aria-label="Next slide"
             >
               <ChevronRight className="h-5 w-5" />
@@ -201,7 +209,7 @@ export default function Home() {
       <Navbar />
 
       {/* 1. HERO SECTION - fills first viewport */}
-      <section className="relative min-h-screen flex flex-col justify-center pt-24 md:pt-28 pb-14 md:pb-20 overflow-hidden hero-pattern">
+      <section className="relative min-h-svh flex flex-col justify-center pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))] pb-14 md:pb-20 overflow-hidden hero-pattern">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-primary/15 rounded-full blur-[140px] -z-10 opacity-60" />
         <div className="absolute top-1/4 right-0 w-[500px] h-[400px] bg-primary/10 rounded-full blur-[100px] -z-10 opacity-40" />
         <div className="container mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-10 lg:gap-12 items-center relative z-0 flex-1">

@@ -1,4 +1,17 @@
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+
+function usePrefersReducedMotion() {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduce(mql.matches);
+    sync();
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
+  }, []);
+  return reduce;
+}
 
 export type VisionAIFeature = {
   id: string;
@@ -69,7 +82,21 @@ export function VisionAIFeatureTracks({
   features,
   className,
 }: VisionAIFeatureTracksProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   if (features.length === 0) return null;
+
+  if (prefersReducedMotion) {
+    return (
+      <div className={cn("w-full flex justify-center py-2", className)}>
+        <div className="flex flex-wrap justify-center gap-2 max-w-full px-2">
+          {features.map((f) => (
+            <FeatureCard key={f.id} label={f.label} iconSrc={f.iconSrc} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   /* Use full list per track so every row is wide enough to fill the viewport (no blank on right) */
   return (

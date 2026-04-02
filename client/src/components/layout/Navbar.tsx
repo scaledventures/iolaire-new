@@ -14,7 +14,14 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [useHamburgerNav, setUseHamburgerNav] = useState(true);
-  const [isTouchPrimary, setIsTouchPrimary] = useState(false);
+  const [isTouchPrimary, setIsTouchPrimary] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return (
+      window.matchMedia("(hover: none)").matches ||
+      window.matchMedia("(pointer: coarse)").matches ||
+      navigator.maxTouchPoints > 0
+    );
+  });
   const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,10 +35,16 @@ export function Navbar() {
   useEffect(() => {
     const evaluateNavMode = () => {
       const isSmallViewport = window.innerWidth < 1024;
-      const touchPrimary = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      /* iPadOS often reports hover + fine pointer for "desktop" compatibility; still use tap-to-toggle when a touch surface exists. */
+      const mediaSuggestsTouch =
+        window.matchMedia("(hover: none)").matches ||
+        window.matchMedia("(pointer: coarse)").matches;
+      const hasTouchSurface =
+        typeof navigator !== "undefined" && navigator.maxTouchPoints > 0;
+      const useClickToggleMenus = mediaSuggestsTouch || hasTouchSurface;
       const shouldUseHamburger = isSmallViewport;
 
-      setIsTouchPrimary(touchPrimary);
+      setIsTouchPrimary(useClickToggleMenus);
       setUseHamburgerNav(shouldUseHamburger);
 
       // Ensure stale menu state doesn't leak across nav modes.
@@ -43,11 +56,18 @@ export function Navbar() {
       }
     };
 
+    const mqlHoverNone = window.matchMedia("(hover: none)");
+    const mqlPointerCoarse = window.matchMedia("(pointer: coarse)");
+
     evaluateNavMode();
     window.addEventListener("resize", evaluateNavMode);
+    mqlHoverNone.addEventListener("change", evaluateNavMode);
+    mqlPointerCoarse.addEventListener("change", evaluateNavMode);
 
     return () => {
       window.removeEventListener("resize", evaluateNavMode);
+      mqlHoverNone.removeEventListener("change", evaluateNavMode);
+      mqlPointerCoarse.removeEventListener("change", evaluateNavMode);
     };
   }, []);
 
@@ -86,7 +106,7 @@ export function Navbar() {
   return (
     <nav
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b font-[Roboto,sans-serif]",
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b font-[Roboto,sans-serif] pt-[env(safe-area-inset-top,0px)]",
         isScrolled
           ? "bg-background/98 backdrop-blur-md border-border/80 shadow-sm"
           : "bg-transparent border-transparent"
@@ -214,18 +234,24 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Toggle */}
+        {/* Mobile Toggle — min 44×44pt touch target (iPad / phone) */}
         <button
-          className={cn("text-foreground", useHamburgerNav ? "inline-flex" : "hidden")}
+          type="button"
+          aria-expanded={mobileMenuOpen}
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          className={cn(
+            "text-foreground min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted/50",
+            useHamburgerNav ? "inline-flex" : "hidden",
+          )}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
-          {mobileMenuOpen ? <X /> : <Menu />}
+          {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
       {/* Mobile Menu */}
       {useHamburgerNav && mobileMenuOpen && (
-        <div className="absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b border-border p-4 flex flex-col gap-4 animate-in slide-in-from-top-5 max-h-[calc(100vh-4rem)] overflow-y-auto">
+        <div className="absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b border-border p-4 flex flex-col gap-4 animate-in slide-in-from-top-5 max-h-[calc(100dvh-5rem)] overflow-y-auto">
           {navItems.map((item) => (
             <div key={item.name} className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-[0.18em] px-2">{item.name}</span>
